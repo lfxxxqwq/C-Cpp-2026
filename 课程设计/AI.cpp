@@ -1,5 +1,4 @@
 #include <easyx.h>
-
 #include "chess.h"
 constexpr int D = 6;
 struct node {
