@@ -13,7 +13,7 @@ bool mouse_get(int &x, int &y) {
         int d = X / (n + 1);
         x = (lx + d / 2) / d;
         y = (ly + d / 2) / d;
-        if (1 <= x && x <= n && 1 <= y && y <= n
+        if (1 <= x && x <= n && 1 <= y && y <= n && chess[x][y] == -1
          && sqr(x * d - lx) + sqr(y * d - ly) <= sqr(R)) return true;
     }
     return false;
@@ -25,7 +25,6 @@ void player_play(int o, int step) {
         settextstyle(20, 0, "SimHei");
         setcolor(RGB(107, 79, 42));
         outtextxy(50, 500, "Error. Please play chess again.");
-        while (!mouse_get(x, y)) cin >> x >> y;
         setfillcolor(RGB(233, 205, 150));
         solidrectangle(50, 500, 200, 520);
     }
@@ -35,6 +34,7 @@ bool check(int o) {
     return valueo(o) >= inf;
 }
 void init() {
+    vpinit();
     memset(chess, -1, sizeof chess);
     initgraph(X + 100, Y + 150);
     setorigin(50, 50);

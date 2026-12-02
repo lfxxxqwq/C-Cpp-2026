@@ -18,7 +18,7 @@ int delta_value(int x, int y, int o, int op) {
     auto calc = [&](int o) {
         int delta = 0;
         for (int i : {x}) {
-            int l = max(1, y - 5), r = min(n, y + 5);
+            int l = max(1, y - 6), r = min(n, y + 6);
             vector<int>v(r - l + 1);
             for (int j = l; j <= r; ++j) {
                 v[j - l] = chess[i][j];
@@ -26,7 +26,7 @@ int delta_value(int x, int y, int o, int op) {
             delta += valuearray(v, o);
         }
         for (int i : {y}) {
-            int l = max(1, x - 5), r = min(n, x + 5);
+            int l = max(1, x - 6), r = min(n, x + 6);
             vector<int>v(r - l + 1);
             for (int j = l; j <= r; ++j) {
                 v[j - l] = chess[j][i];
@@ -76,7 +76,7 @@ node dfs(int d, int o, int value_o, int lst) {
         }
     }
     if (vec.empty()) return node(-1, -1, value_o);
-    int len = min(50, (int) (vec.size() + 1) / 2);
+    int len = min(25, (int) (vec.size() + 1) / 2);
     if (d % 2 == 1) {
         sort(all(vec), greater<>());
         node final_choice = node(-1, -1, INT_MIN);

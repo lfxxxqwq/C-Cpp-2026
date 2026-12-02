@@ -1,35 +1,56 @@
 #include "chess.h"
 int chess[n + 1][n + 1];
 // black first (0), white second (1).
-struct Pat {
-    const char* s;
-    int score;
+struct Pat { int code, len, score; };
+const Pat PATS[] = {
+    {11111,5,200000000},
+    {11110,6,1000000},
+    {101110,7,100000},{110110,7,100000},{111010,7,100000},
+    {11110,5,100000},{1111,5,100000},{11011,5,100000},{10111,5,100000},{11101,5,100000},
+    {11100,6,8000},{1110,6,8000},{10110,6,8000},{11010,6,8000},
+    {1112,6,500},{211100,6,500},{10112,6,500},{211010,6,500},{11012,6,500},{201110,6,500},
+    {1100,6,300},{11000,6,300},{110,6,300},{10100,6,300},{1010,6,300},{10010,6,300},
+    {112,6,50},{211000,6,50},{1012,6,50},{210100,6,50},{10012,6,50},{201010,6,50},
+    {210,6,10},{12000,6,10},
 };
-static const Pat PATS[] = {
-    {"11111",200000000},
-    {"011110",1000000},
-    {"0101110",100000},{"0110110",100000},{"0111010",100000},
-    {"11110",100000},{"01111",100000},{"11011",100000},{"10111",100000},{"11101",100000},
-    {"011100",8000},{"001110",8000},{"010110",8000},{"011010",8000},
-    {"001112",500},{"211100",500},{"010112",500},{"211010",500},{"011012",500},{"201110",500},
-    {"001100",300},{"011000",300},{"000110",300},{"010100",300},{"001010",300},{"010010",300},
-    {"000112",50},{"211000",50},{"001012",50},{"210100",50},{"010012",50},{"201010",50},
-    {"000210",10},{"012000",10},
-};
-int valuearray(vector<int>v, int o) {
-    string s(v.size(), '0');
-    for (int i = 0; i < v.size(); ++i) {
-        s[i] = (v[i] == o ? '1' : v[i] == -1 ? '0' : '2');
+unordered_map<unsigned long long, int>mp;
+unordered_map<int, int>VP;
+void vpinit() {
+    for (auto [code, len, score] : PATS) {
+        int off = len == 5 ? 0 : (len == 6 ? 100000 : 1000000);
+        VP[off + code] = score;
     }
-    int sum = 0;
-    for (auto& [t, score] : PATS) {
-        for (size_t pos = 0; (pos = s.find(t, pos)) != string::npos; ++pos) {
-            sum += score;
+};
+int code3(int x, int o) {
+    return x == -1 ? 0 : (x == o ? 1 : 2);
+}
+int valuearray(vector<int>v, int o) {
+    unsigned long long key = v.size();
+    for (int x : v) key = key * 3 + code3(x, o);
+    auto it = mp.find(key);
+    if (it != mp.end()) return it->second;
+    int sum = 0, w5 = 0, w6 = 0, w7 = 0, sz = v.size();
+    for (int i = 0; i < sz; ++i) {
+        int d = code3(v[i], o);
+        w5 = (w5 * 10 + d) % 100000;
+        w6 = (w6 * 10 + d) % 1000000;
+        w7 = (w7 * 10 + d) % 10000000;
+        if (i >= 4) {
+            auto p = VP.find(w5);
+            if (p != VP.end()) sum += p -> second;
+        }
+        if (i >= 5) {
+            auto p = VP.find(100000 + w6);
+            if (p != VP.end()) sum += p -> second;
+        }
+        if (i >= 6) {
+            auto p = VP.find(1000000 + w7);
+            if (p != VP.end()) sum += p -> second;
         }
     }
+    mp[key] = sum;
     return sum;
 }
-
 int valueo(int o) {
     int value = 0;
     for (int i = 1; i <= n; ++i) {

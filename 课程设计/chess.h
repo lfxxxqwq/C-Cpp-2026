@@ -10,3 +10,4 @@ extern int chess[n + 1][n + 1];
 int valuearray(vector<int>v, int o);
 int valueo(int o);
 void playo(int x, int y, int o);
+void vpinit();
